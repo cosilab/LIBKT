@@ -1,0 +1,35 @@
+{
+  "exp_name": "CodeWorkoutS19",
+  "data": {
+    "data_path": "data/CodeWorkoutS19/dataset.json",
+    "random_seed": 42,
+    "max_time_steps": -1
+  },
+  "skill_graph": {
+    "construction_method": "predefined",
+    "threshold": 0.5
+  },
+  "qmatrix": {
+    "construction_method": "predefined",
+    "threshold": 0.5
+  },
+  "training": {
+    "include_testcase_scores": true,
+    "num_epochs": 300,
+    "test_num_epochs": 10,
+    "learning_rate": 0.05,
+    "learning_rate_decay_gamma": 0.99,
+    "test_learning_rate": 0.1,
+    "test_learning_rate_decay_gamma": 1.0,
+    "batch_size": 200,
+    "shuffle_train": false,
+    "models": "Majority,BKT,DBKT,IRT,DKT,DKVMN,AKT,ATKT,GKT,SAKT,SAINT,SKVMN,Deep-IRT,IEKT,QIKT,UKT,HCGKT,RobustKT,LefoKT-AKT",
+    "method": "MLE",
+    "update_qmatrix": "none",
+    "log_every": 1,
+    "patience": 50,
+    "validation_epoch": 50,
+    "validation_patience": 3,
+    "validation_metric": "auc"
+  }
+}

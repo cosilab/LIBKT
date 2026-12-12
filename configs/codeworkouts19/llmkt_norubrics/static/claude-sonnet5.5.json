@@ -1,0 +1,38 @@
+{
+  "exp_name": "CodeWorkoutS19",
+  "data": {
+    "data_path": "data/CodeWorkoutS19/dataset.json",
+    "random_seed": 42,
+    "max_time_steps": -1
+  },
+  "dbn": {
+    "prior_construction_method": "default",
+    "emission": {},
+    "transition": {}
+  },
+  "likelihood_llm": {
+    "mode": "nonllm"
+  },
+  "generation_llm": {
+    "backend": "anthropic",
+    "model_name": "claude-sonnet-5-5",
+    "batch_size": 4,
+    "num_previous_timesteps": -1,
+    "max_tokens": 32768
+  },
+  "skill_graph": {
+    "construction_method": "prompts",
+    "threshold": 0.5
+  },
+  "qmatrix": {
+    "construction_method": "prompts",
+    "threshold": 0.5
+  },
+  "training": {
+    "shuffle_train": false,
+    "method": "LLMKT",
+    "include_rubrics": false,
+    "update_qmatrix": "none",
+    "log_every": 1
+  }
+}

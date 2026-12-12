@@ -1,0 +1,21 @@
+{
+  "exp_name": "synthesis",
+  "data": {
+    "data_path": "data/synthesis/dataset.json",
+    "max_time_steps": 4,
+    "filter_uninformative": false
+  },
+  "likelihood_llm": {"mode": "nonllm"},
+  "qmatrix": {"construction_method": "predefined"},
+  "skill_graph": {"construction_method": "predefined"},
+  "training": {
+    "models": "BKT",
+    "method": "MLE",
+    "num_epochs": 1,
+    "test_num_epochs": 1,
+    "batch_size": 64,
+    "validation_epoch": 1,
+    "log_every": 1,
+    "device": "cpu"
+  }
+}

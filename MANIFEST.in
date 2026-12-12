@@ -1,0 +1,8 @@
+include LICENSE README.md CONTRIBUTING.md .gitignore
+recursive-include .github/workflows *.yml *.yaml
+recursive-include tests *.py *.md
+recursive-include docs *.md *.rst *.py *.css *.svg
+prune docs/_build
+recursive-include configs *.json
+global-exclude .DS_Store *.py[cod]
+prune **/__pycache__
