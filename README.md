@@ -72,6 +72,17 @@ libkt --config configs/codeworkouts19/libkt/static/em-approx_gemma4-31b.json --s
 Run `libkt --help` for checkpoint, offline-cache, and evaluation options.
 `--offline` uses existing likelihood caches; those caches must already exist.
 
+For CodeWorkoutS19 and FalconCode62, the run saves code-generation inputs.
+Generate and evaluate submissions with the same config and seed:
+
+```bash
+python -m libkt.main_eval --config configs/codeworkouts19/libkt/static/em-approx_gemma4-31b.json --seed 123
+```
+
+Add `--generate-only` to save code for later evaluation. See
+[generated-code evaluation](docs/experiments.md#generated-code-evaluation)
+for ground-truth conditioning, reusing saved code, and selective reevaluation.
+
 The experiment configs in `configs/` are included in the source archive.
 They are repository examples, not installed package resources. When using a
 wheel elsewhere, supply your own JSON config and explicit dataset paths.

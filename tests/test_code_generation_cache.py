@@ -6,7 +6,6 @@ import pytest
 import libkt.main_eval as standalone_module
 import libkt.evaluation.em_evaluator_code as code_evaluator
 import libkt.evaluation.generation_cache as cache_module
-import libkt.main as main_module
 from libkt.config import ExperimentConfig, LLMConfig
 from libkt.llm.usage import recorded_response
 
@@ -52,17 +51,16 @@ def _fail_factory(*args, **kwargs):
 
 
 @pytest.mark.parametrize(
-    "entry_point,language,use_gt",
+    "language,use_gt",
     [
-        ("main", "java", False),
-        ("standalone", "python", False),
-        ("standalone", "python", True),
+        ("java", False),
+        ("python", False),
+        ("python", True),
     ],
 )
 def test_generation_command_resumes_completed_batches_and_preserves_usage(
     tmp_path,
     monkeypatch,
-    entry_point,
     language,
     use_gt,
 ):
@@ -90,18 +88,16 @@ def test_generation_command_resumes_completed_batches_and_preserves_usage(
         batch_size=2,
         max_tokens=256,
     )
-    for module in (main_module, standalone_module):
-        monkeypatch.setattr(module, "setup_output_dir", lambda *a, **k: [output_dir])
+    monkeypatch.setattr(
+        standalone_module, "setup_output_dir", lambda *a, **k: [output_dir]
+    )
 
     def run():
-        if entry_point == "main":
-            main_module.run_code_generation_evaluation(config, generate_only=True)
-        else:
-            standalone_module.run_code_generation_evaluation(
-                config,
-                generate_only=True,
-                use_gt_condition=use_gt,
-            )
+        standalone_module.run_code_generation_evaluation(
+            config,
+            generate_only=True,
+            use_gt_condition=use_gt,
+        )
 
     generation_dir = code_evaluator.code_generation_output_dir(
         output_dir,

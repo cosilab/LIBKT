@@ -381,7 +381,7 @@ def load_evaluation_inputs(output_dir: str | Path) -> list[dict[str, Any]]:
     if not input_path.exists():
         raise FileNotFoundError(
             f"Code-generation inputs were not found at {input_path}. Run the "
-            "normal training/evaluation command before --eval-code-gen."
+            "normal training/evaluation command before python -m libkt.main_eval."
         )
     with input_path.open("r", encoding="utf-8") as file:
         payload = json.load(file)

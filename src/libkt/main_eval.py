@@ -39,6 +39,7 @@ computed model, code-similarity, and semantic-rubric metrics are preserved.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -56,8 +57,6 @@ from .main import (
     _code_language,
     _configure_solution_aware_code_dataset,
     _is_solution_aware_code_dataset,
-    _log_excluded_code_generation_rubrics,
-    _merge_code_generation_metrics,
     _output_model_names,
     _resolve_code_dataset_dir,
     _resolve_config_data_path,
@@ -74,6 +73,48 @@ from .utils.timing import ExperimentTimer
 logger = logging.getLogger(__name__)
 
 GROUND_TRUTH_OUTPUT_SUFFIX = "_gt-scores"
+
+
+def _merge_code_generation_metrics(
+    output_dir: str | Path,
+    generation_output_dir: str | Path,
+    code_metrics: dict[str, Any],
+) -> Path:
+    """Merge model and code metrics in the resolved generation result folder."""
+    model_metrics_path = Path(output_dir) / "metrics.json"
+    if not model_metrics_path.exists():
+        raise FileNotFoundError(
+            f"Model metrics were not found at {model_metrics_path}. Run the normal "
+            "training/evaluation command before python -m libkt.main_eval."
+        )
+    with model_metrics_path.open("r", encoding="utf-8") as file:
+        metrics = json.load(file)
+    if not isinstance(metrics, dict):
+        raise ValueError(f"Expected a JSON object in {model_metrics_path}.")
+    metrics.update(code_metrics)
+    metrics_path = Path(generation_output_dir) / "metrics.json"
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8") as file:
+        json.dump(metrics, file, indent=4)
+        file.write("\n")
+    logger.info("Model and generated-code metrics saved to %s.", metrics_path)
+    return metrics_path
+
+
+def _log_excluded_code_generation_rubrics(
+    output_dir: str | Path,
+    code_metrics: dict[str, float | int],
+) -> None:
+    """Report recoverable test-grader failures after an evaluation run."""
+    failed_count = int(code_metrics.get("generated_code_failed_rubric_count", 0))
+    if failed_count:
+        logger.warning(
+            "Code-generation evaluation for %s completed with %d rubric "
+            "score(s) set to -1 and excluded because test-grading LLM "
+            "requests or responses failed.",
+            output_dir,
+            failed_count,
+        )
 
 
 def use_ground_truth_condition(

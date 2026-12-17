@@ -27,6 +27,8 @@ def test_installed_cli(entrypoint, flag, tmp_path):
     else:
         assert "--config" in result.stdout
         assert "--offline" in result.stdout
+        assert "--eval-code-gen" not in result.stdout
+        assert "--generate-only" not in result.stdout
 
 
 def test_help_does_not_load_experiment_dependencies():
@@ -53,16 +55,17 @@ assert "libkt.main" not in sys.modules
     assert result.returncode == 0, result.stderr
 
 
-def test_invalid_flag_combination_fails_before_running_pipeline(tmp_path):
+@pytest.mark.parametrize("flag", ["--eval-code-gen", "--generate-only"])
+def test_removed_generation_flags_fail_before_running_pipeline(tmp_path, flag):
     result = subprocess.run(
-        [sys.executable, "-m", "libkt", "--generate-only"],
+        [sys.executable, "-m", "libkt", flag],
         cwd=tmp_path,
         capture_output=True,
         text=True,
         timeout=30,
     )
     assert result.returncode == 2
-    assert "--generate-only requires --eval-code-gen" in result.stderr
+    assert f"unrecognized arguments: {flag}" in result.stderr
 
 
 @pytest.mark.parametrize(

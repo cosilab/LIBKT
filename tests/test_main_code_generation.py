@@ -3,7 +3,7 @@ import json
 import pytest
 
 import libkt.evaluation.em_evaluator_code as code_evaluator
-import libkt.main as main_module
+import libkt.main_eval as main_module
 from libkt.config import ExperimentConfig
 from libkt.llm.usage import submission_token_usage
 

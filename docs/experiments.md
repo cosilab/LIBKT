@@ -10,8 +10,9 @@ The command-line interface exposes this pipeline:
 libkt --config configs/codeworkouts19/libkt/static/em-approx_gemma4-31b.json --seed 123
 ```
 
-The equivalent module command is `python -m libkt`. Run from the repository
-root when using the supplied configs and relative data paths.
+The equivalent module commands are `python -m libkt` and
+`python -m libkt.main`. Run from the repository root when using the supplied
+configs and relative data paths.
 
 ## Checkpoints and debugging
 
@@ -36,19 +37,32 @@ The seed, config, and checkpoint must identify compatible model settings.
 ## Generated-code evaluation
 
 For CodeWorkoutS19 and FalconCode62, a normal evaluation exports
-`code_generation_inputs.json`. Generate and evaluate submissions separately:
+`code_generation_inputs.json`. Use `libkt.main_eval` to generate and evaluate
+submissions from those inputs, with the same config and seed as the model run:
 
 ```bash
+libkt --config my_experiment.json --seed 123
 python -m libkt.main_eval --config my_experiment.json --seed 123
 ```
+
+To refresh model predictions from a checkpoint first, run the normal command
+with `--test-only`, then run `libkt.main_eval`.
 
 `generation_llm` controls answer generation; `test_grading_llm` controls
 semantic grading. Keep the dataset's starter templates and test harnesses
 available. Java execution needs a JDK, and JPlag similarity evaluation needs
 a CLI JAR configured through `JPLAG_JAR`.
 
-Use `--generate-only` to stop after saving code, or `--use-gt-condition` to
-condition generation on the recorded ground-truth solution and rubric scores.
+By default, generation uses the model's predicted solution and rubric scores.
+Use `--use-gt-condition` with `libkt.main_eval` to condition generation on the
+recorded ground-truth solution and rubric scores. To save code first and
+evaluate it later:
+
+```bash
+python -m libkt.main_eval --config my_experiment.json --seed 123 --generate-only
+python -m libkt.main_eval --config my_experiment.json --seed 123
+```
+
 An existing `generated_codes.json` is reevaluated without generating again.
 The per-batch response cache supports interrupted generation.
 

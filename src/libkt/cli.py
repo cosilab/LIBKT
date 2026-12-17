@@ -58,19 +58,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         ),
     )
     parser.add_argument(
-        "--eval-code-gen",
-        action="store_true",
-        help=(
-            "Run only generated-code evaluation for CodeWorkoutS19 or "
-            "FalconCode62 using artifacts saved by a previous normal run."
-        ),
-    )
-    parser.add_argument(
-        "--generate-only",
-        action="store_true",
-        help="With --eval-code-gen, save generated code without evaluating it.",
-    )
-    parser.add_argument(
         "--checkpoint-every",
         type=int,
         default=None,
@@ -80,11 +67,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
     args = parser.parse_args(argv)
-    if args.generate_only and not args.eval_code_gen:
-        parser.error("--generate-only requires --eval-code-gen.")
 
     # Keep help, version, and argument validation independent of ML imports.
-    from .main import run_code_generation_evaluation, run_pipeline
+    from .main import run_pipeline
     from .utils import configure_experiment_devices, setup_logging
 
     setup_logging()
@@ -121,9 +106,4 @@ def main(argv: Sequence[str] | None = None) -> None:
         config.training.checkpoint_every = args.checkpoint_every
     logger.info("Using device: %s", config.training.device)
 
-    if args.eval_code_gen:
-        run_code_generation_evaluation(
-            config, config_path=config_path, generate_only=args.generate_only
-        )
-    else:
-        run_pipeline(config, config_path=config_path, mock_run=args.mock_run)
+    run_pipeline(config, config_path=config_path, mock_run=args.mock_run)

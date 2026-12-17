@@ -1,12 +1,10 @@
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
 import libkt.main_eval as eval_code_gen
 import libkt.evaluation.em_evaluator_code as code_evaluator
-import libkt.main as main_module
 from libkt.config import ExperimentConfig
 from libkt.llm.usage import LLMResponse
 from libkt.utils.io import setup_output_dir
@@ -226,16 +224,15 @@ def test_eval_code_gen_reuses_generated_codes_without_generation(
 
 
 @pytest.mark.parametrize(
-    ("dataset", "language", "use_gt", "entrypoint"),
+    ("dataset", "language", "use_gt"),
     [
-        ("CodeWorkoutS19", "java", False, "standalone"),
-        ("FalconCode62", "python", False, "standalone"),
-        ("CodeWorkoutS19", "java", True, "standalone"),
-        ("CodeWorkoutS19", "java", False, "main"),
+        ("CodeWorkoutS19", "java", False),
+        ("FalconCode62", "python", False),
+        ("CodeWorkoutS19", "java", True),
     ],
 )
 def test_generate_only_cli_saves_code_without_evaluation(
-    tmp_path, monkeypatch, dataset, language, use_gt, entrypoint
+    tmp_path, monkeypatch, dataset, language, use_gt
 ):
     result_dir = tmp_path / "result"
     result_dir.mkdir()
@@ -304,9 +301,6 @@ def test_generate_only_cli_saves_code_without_evaluation(
     monkeypatch.setattr(
         eval_code_gen, "configure_experiment_devices", lambda *a, **k: None
     )
-    monkeypatch.setattr(
-        main_module, "configure_experiment_devices", lambda *a, **k: None
-    )
     monkeypatch.setattr(code_evaluator, "_build_llm_client", client_factory)
     monkeypatch.setattr(
         code_evaluator, "_resolve_test_grading_llm_config", fail_evaluation
@@ -321,11 +315,7 @@ def test_generate_only_cli_saves_code_without_evaluation(
     arguments = ["--config", str(config_path), "--generate-only"]
     if use_gt:
         arguments.append("--use-gt-condition")
-    if entrypoint == "main":
-        monkeypatch.setattr(sys, "argv", ["libkt", "--eval-code-gen", *arguments])
-        main_module.main()
-    else:
-        eval_code_gen.main(arguments)
+    eval_code_gen.main(arguments)
 
     output_dir = result_dir / "generator_gt-scores" if use_gt else result_dir
     payload = json.loads((output_dir / "generated_codes.json").read_text())
